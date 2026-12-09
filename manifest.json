@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "SBMS",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "ganamaharaj764-cell.github",
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "SBMS - Shansha Bhai Meat Shop",
+  "short_name": "SBMS",
+  "description": "Shansha Bhai Meat Shop orders, rates and accounts",
+  "lang": "en-IN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140707",
+  "theme_color": "#3b0808",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
