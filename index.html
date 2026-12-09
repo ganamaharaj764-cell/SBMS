@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBMS — Shansha Bhai Meat Shop</title>
+  <style>
+    :root {
+      --bg-dark: #140707;
+      --bg-card: #220b0b;
+      --bg-input: #2d1010;
+      --gold: #f5b727;
+      --crimson: #8f1616;
+      --text: #fff7ea;
+      --muted: #dec2a4;
+      --warn: #dc3545;
+      --border: rgba(245, 183, 39, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #2f0b0b, var(--bg-dark) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 44px;
+    }
+    header {
+      background: linear-gradient(90deg, #3b0808, #1c0505);
+      border-bottom: 2px solid var(--gold);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand-title { font-weight: 900; color: var(--gold); font-size: 0.98rem; }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lang-btn {
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--gold);
+      background: #2b0b0b;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--gold); color: #190808; }
+    .status-pill {
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .online-pill { background: rgba(40, 167, 69, 0.2); color: #6ef08c; border: 1px solid #6ef08c; }
+    .offline-pill { background: rgba(220, 53, 69, 0.25); color: #ff8590; border: 1px solid #ff8590; }
+
+    #offline-blocker {
+      display: none;
+      margin: 16px 14px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #2b090c;
+      border: 2px solid var(--warn);
+      text-align: center;
+    }
+    body.is-offline #offline-blocker { display: block; }
+    body.is-offline #app-content { opacity: 0.35; pointer-events: none; user-select: none; }
+
+    .container { max-width: 740px; margin: 0 auto; padding: 12px 14px; }
+
+    .bulk-banner {
+      background: linear-gradient(90deg, rgba(255, 87, 34, 0.25), rgba(245, 183, 39, 0.22));
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .bulk-banner-title { font-weight: 900; color: var(--gold); font-size: 0.88rem; }
+    .bulk-banner-sub { font-size: 0.78rem; color: var(--text); margin-top: 2px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--gold); color: #1a0808; border-color: var(--gold); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 10px; color: var(--gold); font-size: 0.98rem; }
+
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.active { background: var(--gold); color: #180707; border-color: var(--gold); }
+
+    .rate-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .rate-row:last-child { border-bottom: none; }
+    .item-sub { font-size: 0.78rem; color: var(--muted); }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    button {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .btn-gold { background: var(--gold); color: #190808; width: 100%; margin-top: 8px; }
+    .btn-wa { background: #1ea952; color: #fff; width: 100%; margin-top: 8px; }
+    .btn-map { background: #2563eb; color: #fff; padding: 7px 10px; font-size: 0.76rem; }
+    .btn-small { background: var(--crimson); color: #fff; padding: 6px 9px; font-size: 0.75rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .order-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      background: rgba(0,0,0,0.24);
+    }
+    .order-item.is-bulk {
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, rgba(255, 87, 34, 0.14), rgba(245, 183, 39, 0.12));
+    }
+    .bulk-tag {
+      display: inline-block;
+      background: var(--gold);
+      color: #190808;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+      text-transform: uppercase;
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; color: var(--gold); }
+    .order-meta { font-size: 0.8rem; color: var(--muted); margin: 5px 0 8px; }
+    .order-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); }
+    .kpi-val { font-size: 1rem; font-weight: 900; color: var(--gold); margin-top: 4px; }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .bank-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-title">SBMS • SHANSHA BHAI MEAT SHOP (షాన్షా భాయ్ మీట్ షాప్)</div>
+      <div class="brand-sub">Owner: Shiva • Chaithanyapuri Colony, Manthani</div>
+    </div>
+    <div class="header-right">
+      <button id="btn-both" class="lang-btn active" onclick="setLangMode('both')">EN + తెలుగు</button>
+      <button id="btn-te" class="lang-btn" onclick="setLangMode('te')">తెలుగు</button>
+      <button id="btn-en" class="lang-btn" onclick="setLangMode('en')">EN</button>
+      <div id="net-badge" class="status-pill online-pill">● ONLINE</div>
+    </div>
+  </header>
+
+  <div id="offline-blocker">
+    <h3>ONLINE CONNECTION REQUIRED / ఆన్‌లైన్ ఇంటర్నెట్ అవసరం</h3>
+    <p>Strict Online Mode active. Please turn on Mobile Data or Wi-Fi to use this app.</p>
+    <button class="btn-gold" onclick="checkOnlineStatus()">Check Connection Again / మళ్లీ తనిఖీ చేయి</button>
+  </div>
+
+  <main id="app-content" class="container">
+    <div class="bulk-banner">
+      <div>
+        <div id="bulk-alert-title" class="bulk-banner-title">🔥 BULK ORDERS PRIORITY • బల్క్ ఆర్డర్లు (పెళ్లిళ్లు & ఇతర ఫంక్షన్లు)</div>
+        <div id="bulk-alert-sub" class="bulk-banner-sub">Marriage orders & large bulk orders appear first.</div>
+      </div>
+      <button class="btn-small" onclick="jumpToBulkOrders()">View Bulk / బల్క్ చూడు</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-btn-orders" onclick="switchTab('orders', this)">Bulk & Delivery / బల్క్</button>
+      <button class="tab-btn" id="tab-btn-rates" onclick="switchTab('rates', this)">Rates / రేట్లు</button>
+      <button class="tab-btn" id="tab-btn-bank" onclick="switchTab('bank', this)">Bank & UPI / బ్యాంక్</button>
+      <button class="tab-btn" id="tab-btn-accounts" onclick="switchTab('accounts', this)">Accounts / ఖర్చులు</button>
+    </div>
+
+    <!-- BULK & DELIVERY ORDERS TAB -->
+    <section id="tab-orders" class="panel active">
+      <div class="card">
+        <h3 id="new-order-heading">Add Order (Marriage / Bulk / Regular) • కొత్త ఆర్డర్ నమోదు</h3>
+        <div class="grid-2">
+          <select id="order-type">
+            <option value="marriage">💍 Marriage Order (పెళ్లి ఆర్డర్ - BULK)</option>
+            <option value="bulk">📦 Other Bulk Order (ఇతర బల్క్ / ఫంక్షన్)</option>
+            <option value="regular">🛵 Regular Local Delivery (సాధారణ డెలివరీ)</option>
+          </select>
+          <select id="order-paymode">
+            <option value="Bank / UPI">🏦 Bank / UPI</option>
+            <option value="Cash">💵 Cash / నగదు</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <input id="cust-name" placeholder="Customer / Function Name • పేరు" />
+          <input id="cust-phone" placeholder="Phone / ఫోన్ నంబర్" />
+        </div>
+        <div class="grid-2">
+          <select id="cust-item">
+            <option value="Pure Mutton">Pure Mutton • ప్యూర్ మటన్</option>
+            <option value="Mutton Chops">Mutton Chops • మటన్ చాప్స్</option>
+            <option value="Head Meat (Thalakaya)">Head Meat • తలకాయ మాంసం</option>
+            <option value="Paya">Paya • పాయా</option>
+            <option value="Keema">Keema • కీమా</option>
+          </select>
+          <input id="cust-qty" type="number" step="0.5" min="0.5" value="20" placeholder="Qty (Kg) • కిలోలు" />
+        </div>
+        <div class="grid-2">
+          <input id="event-date" placeholder="Date / Time • తేదీ & సమయం" />
+          <input id="cust-address" placeholder="Address / Hall in Manthani • చిరునామా" />
+        </div>
+        <button class="btn-gold" onclick="addOrderOnline()">Add Order & Map Route • ఆర్డర్ జోడించు</button>
+      </div>
+
+      <div class="card">
+        <h3 id="orders-list-heading">Orders List (Marriages & Bulk First) • ఆర్డర్ల జాబితా</h3>
+        <div class="filter-row">
+          <button id="flt-all" class="chip-btn active" onclick="setFilter('all')">All (Bulk First) • అన్నీ</button>
+          <button id="flt-marriage" class="chip-btn" onclick="setFilter('marriage')">💍 Marriages • పెళ్లిళ్లు</button>
+          <button id="flt-bulk" class="chip-btn" onclick="setFilter('bulk')">📦 Other Bulk • ఇతర బల్క్</button>
+          <button id="flt-regular" class="chip-btn" onclick="setFilter('regular')">🛵 Regular • సాధారణ</button>
+        </div>
+        <div id="orders-list"></div>
+      </div>
+    </section>
+
+    <!-- RATES TAB -->
+    <section id="tab-rates" class="panel">
+      <div class="card">
+        <h3 id="rates-heading">Today's Mutton Rates • నేటి మటన్ రేట్లు</h3>
+        <div id="rates-list"></div>
+        <button class="btn-gold" onclick="saveRatesOnline()">Save Rates / రేట్లు సేవ్ చేయి</button>
+        <button class="btn-wa" onclick="shareRatesWhatsApp()">Share Rates on WhatsApp / వాట్సాప్‌లో రేట్లు పంపు</button>
+        <div id="rate-msg" class="note"></div>
+      </div>
+    </section>
+
+    <!-- BANK & UPI TAB -->
+    <section id="tab-bank" class="panel">
+      <div class="card">
+        <h3>Bank & UPI Payment Details • బ్యాంక్ & UPI వివరాలు</h3>
+        <div class="grid-2">
+          <input id="bank-holder" value="Shansha Bhai Meat Shop (Shiva)" placeholder="Account Holder • ఖాతాదారు పేరు" />
+          <input id="bank-name" value="YOUR BANK NAME" placeholder="Bank Name • బ్యాంక్ పేరు" />
+        </div>
+        <div class="grid-2">
+          <input id="bank-acc" value="XXXXXXXX1234" placeholder="Account Number • అకౌంట్ నంబర్" />
+          <input id="bank-ifsc" value="BANK000XXXX" placeholder="IFSC Code • IFSC కోడ్" />
+        </div>
+        <input id="bank-upi" value="yourupi@bank" placeholder="UPI ID (GPay / PhonePe / Paytm)" />
+        <button class="btn-gold" onclick="saveBankInfo()">Save Bank Details / బ్యాంక్ వివరాలు సేవ్ చేయి</button>
+        <button class="btn-wa" onclick="copyBankInfo()">Copy Bank & UPI Details / వివరాలు కాపీ చేయి</button>
+        <div id="bank-preview" class="bank-box"></div>
+        <div id="bank-msg" class="note"></div>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS TAB -->
+    <section id="tab-accounts" class="panel">
+      <div class="card">
+        <h3 id="acc-heading">Monthly Expenditure & Profit • నెలవారీ ఖర్చులు & లాభం</h3>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Sales / అమ్మకాలు</div>
+            <div id="kpi-sales" class="kpi-val">₹0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Expenses / ఖర్చులు</div>
+            <div id="kpi-exp" class="kpi-val">₹0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Net Profit / నికర లాభం</div>
+            <div id="kpi-profit" class="kpi-val">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Add Sale or Expense • అమ్మకం లేదా ఖర్చు జోడించు</h3>
+        <div class="grid-2">
+          <select id="acc-type">
+            <option value="sale">Sale / అమ్మకం (+)</option>
+            <option value="expense">Expense / ఖర్చు (-)</option>
+          </select>
+          <select id="acc-paymode">
+            <option value="Bank / UPI">🏦 Bank / UPI</option>
+            <option value="Cash">💵 Cash / నగదు</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <input id="acc-amount" type="number" min="1" placeholder="Amount ₹ • మొత్తం" />
+          <select id="acc-cat">
+            <option value="Bulk / Marriage Order">Bulk / Marriage Order • బల్క్ / పెళ్లి ఆర్డర్</option>
+            <option value="Mutton Stock Purchase">Mutton Stock Purchase • మటన్ స్టాక్ కొనుగోలు</option>
+            <option value="Petrol & Transport">Petrol & Transport • పెట్రోల్ & రవాణా</option>
+            <option value="Rent & Cutting">Rent & Cutting • అద్దె & కటింగ్</option>
+          </select>
+        </div>
+        <input id="acc-note" placeholder="Note / వివరాలు" />
+        <button class="btn-gold" onclick="addAccountEntryOnline()">Save Entry • నమోదు చేయి</button>
+        <div id="acc-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SHOP_ORIGIN = "Chaithanyapuri Colony, Manthani, Telangana";
+    const SHOP_PHONE = "7013659473";
+
+    let langMode = "both";
+    let currentFilter = "all";
+
+    let rates = [
+      { id: "pure", nameEn: "Pure Mutton", nameTe: "ప్యూర్ మటన్", price: 800, available: true },
+      { id: "chops", nameEn: "Mutton Chops", nameTe: "మటన్ చాప్స్", price: 840, available: true },
+      { id: "head", nameEn: "Head Meat (Thalakaya)", nameTe: "తలకాయ మాంసం", price: 450, available: true },
+      { id: "paya", nameEn: "Paya", nameTe: "పాయా", price: 400, available: true },
+      { id: "keema", nameEn: "Keema", nameTe: "కీమా", price: 850, available: true }
+    ];
+
+    let orders = [
+      {
+        id: 101,
+        type: "marriage",
+        paymode: "Bank / UPI",
+        name: "Ramesh Wedding Function",
+        phone: "9848011223",
+        eventDate: "Tomorrow 6:30 AM",
+        item: "Pure Mutton",
+        qty: 35,
+        address: "Near Bus Depot, Manthani",
+        total: 28000,
+        status: "Bulk Confirmed"
+      },
+      {
+        id: 102,
+        type: "bulk",
+        paymode: "Bank / UPI",
+        name: "Srinivas Feast (Bulk)",
+        phone: "9848044556",
+        eventDate: "Tomorrow 9:00 AM",
+        item: "Pure Mutton",
+        qty: 18,
+        address: "Godavarikhani Road, Manthani",
+        total: 14400,
+        status: "Preparing Bulk"
+      },
+      {
+        id: 103,
+        type: "regular",
+        paymode: "Cash",
+        name: "Kiran",
+        phone: "9701122334",
+        eventDate: "Today",
+        item: "Mutton Chops",
+        qty: 2,
+        address: "Chaithanyapuri Colony, Manthani",
+        total: 1680,
+        status: "Pending"
+      }
+    ];
+
+    let entries = [
+      { type: "sale", paymode: "Bank / UPI", amount: 28000, cat: "Marriage Bulk Order", note: "Ramesh Wedding - 35 Kg" },
+      { type: "sale", paymode: "Bank / UPI", amount: 14400, cat: "Other Bulk Order", note: "Srinivas Feast - 18 Kg" },
+      { type: "expense", paymode: "Cash", amount: 24000, cat: "Mutton Stock Purchase", note: "Goat stock" }
+    ];
+
+    function fmtLabel(en, te) {
+      if (langMode === "en") return en;
+      if (langMode === "te") return te;
+      return `${en} • ${te}`;
+    }
+
+    function setLangMode(mode) {
+      langMode = mode;
+      ["both", "te", "en"].forEach(m => {
+        document.getElementById("btn-" + m).classList.toggle("active", m === mode);
+      });
+      applyLanguage();
+      renderRates();
+      renderOrders();
+    }
+
+    function applyLanguage() {
+      document.getElementById("bulk-alert-title").textContent =
+        fmtLabel("🔥 BULK ORDERS PRIORITY (MARRIAGES & OTHER BULK)", "🔥 బల్క్ ఆర్డర్లకు ప్రాధాన్యత (పెళ్లిళ్లు & ఇతర బల్క్ ఆర్డర్లు)");
+      document.getElementById("tab-btn-orders").textContent = fmtLabel("Bulk & Delivery", "బల్క్ & డెలివరీ");
+      document.getElementById("tab-btn-rates").textContent = fmtLabel("Rates", "రేట్లు");
+      document.getElementById("tab-btn-bank").textContent = fmtLabel("Bank & UPI", "బ్యాంక్ & UPI");
+      document.getElementById("tab-btn-accounts").textContent = fmtLabel("Accounts", "ఖర్చులు");
+      document.getElementById("rates-heading").textContent = fmtLabel("Today's Mutton Rates", "నేటి మటన్ రేట్లు");
+      document.getElementById("new-order-heading").textContent = fmtLabel("Add Order (Marriage / Bulk / Regular)", "కొత్త ఆర్డర్ నమోదు");
+      document.getElementById("orders-list-heading").textContent = fmtLabel("Orders List (Marriages & Bulk First)", "ఆర్డర్ల జాబితా (బల్క్ ముందుగా)");
+      document.getElementById("acc-heading").textContent = fmtLabel("Monthly Expenditure & Profit", "నెలవారీ ఖర్చులు & లాభం");
+    }
+
+    function requireOnline() {
+      if (!navigator.onLine) {
+        updateOnlineUI();
+        return false;
+      }
+      return true;
+    }
+
+    function updateOnlineUI() {
+      const badge = document.getElementById("net-badge");
+      if (navigator.onLine) {
+        document.body.classList.remove("is-offline");
+        badge.textContent = "● ONLINE";
+        badge.className = "status-pill online-pill";
+      } else {
+        document.body.classList.add("is-offline");
+        badge.textContent = "● OFFLINE";
+        badge.className = "status-pill offline-pill";
+      }
+    }
+
+    function checkOnlineStatus() { updateOnlineUI(); }
+    window.addEventListener("online", updateOnlineUI);
+    window.addEventListener("offline", updateOnlineUI);
+
+    function switchTab(tabName, btn) {
+      if (!requireOnline()) return;
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function jumpToBulkOrders() {
+      if (!requireOnline()) return;
+      switchTab("orders", document.getElementById("tab-btn-orders"));
+      setFilter("all");
+    }
+
+    function setFilter(flt) {
+      if (!requireOnline()) return;
+      currentFilter = flt;
+      ["all", "marriage", "bulk", "regular"].forEach(k => {
+        document.getElementById("flt-" + k).classList.toggle("active", k === flt);
+      });
+      renderOrders();
+    }
+
+    function renderRates() {
+      const wrap = document.getElementById("rates-list");
+      wrap.innerHTML = rates.map((r, idx) => `
+        <div class="rate-row">
+          <div>
+            <div><b>${langMode === "te" ? r.nameTe : r.nameEn}</b></div>
+            ${langMode === "both" ? `<div class="item-sub">${r.nameTe}</div>` : ""}
+          </div>
+          <input type="number" min="0" value="${r.price}" onchange="rates[${idx}].price = Number(this.value)" />
+          <button class="btn-small" onclick="toggleAvail(${idx})">${r.available ? fmtLabel("IN STOCK", "స్టాక్ ఉంది") : fmtLabel("SOLD OUT", "అయిపోయింది")}</button>
+        </div>
+      `).join("");
+    }
+
+    function toggleAvail(idx) {
+      if (!requireOnline()) return;
+      rates[idx].available = !rates[idx].available;
+      renderRates();
+    }
+
+    function saveRatesOnline() {
+      if (!requireOnline()) return;
+      renderRates();
+      document.getElementById("rate-msg").textContent = fmtLabel("Rates updated.", "రేట్లు అప్‌డేట్ అయ్యాయి.");
+    }
+
+    function shareRatesWhatsApp() {
+      if (!requireOnline()) return;
+      const lines = rates.map(r => `• ${r.nameEn} (${r.nameTe}): ${r.available ? "₹" + r.price : "Sold Out"}`).join("\n");
+      const text = `*SHANSHA BHAI MEAT SHOP (SBMS)*\nChaithanyapuri Colony, Manthani\nCall/Order: ${SHOP_PHONE}\n\n*Today's Mutton Rates / నేటి రేట్లు:*\n${lines}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+
+    function getBankSummaryText() {
+      const holder = document.getElementById("bank-holder").value.trim();
+      const bank = document.getElementById("bank-name").value.trim();
+      const acc = document.getElementById("bank-acc").value.trim();
+      const ifsc = document.getElementById("bank-ifsc").value.trim();
+      const upi = document.getElementById("bank-upi").value.trim();
+      return `Name: ${holder}\nBank: ${bank}\nAccount No: ${acc}\nIFSC: ${ifsc}\nUPI ID: ${upi}`;
+    }
+
+    function saveBankInfo() {
+      if (!requireOnline()) return;
+      document.getElementById("bank-preview").innerText = getBankSummaryText();
+      document.getElementById("bank-msg").textContent = fmtLabel("Bank & UPI details updated.", "బ్యాంక్ & UPI వివరాలు సేవ్ అయ్యాయి.");
+    }
+
+    function copyBankInfo() {
+      if (!requireOnline()) return;
+      const txt = getBankSummaryText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      document.getElementById("bank-preview").innerText = txt;
+      document.getElementById("bank-msg").textContent = fmtLabel("Bank details ready to copy/share.", "బ్యాంక్ వివరాలు కాపీ చేయడానికి సిద్ధంగా ఉన్నాయి.");
+    }
+
+    function getUnitPrice(itemName) {
+      const found = rates.find(r => itemName.toLowerCase().includes(r.nameEn.split(" ")[0].toLowerCase()));
+      return found ? Number(found.price) : 800;
+    }
+
+    function addOrderOnline() {
+      if (!requireOnline()) return;
+      const type = document.getElementById("order-type").value;
+      const paymode = document.getElementById("order-paymode").value;
+      const name = document.getElementById("cust-name").value.trim() || "Customer";
+      const phone = document.getElementById("cust-phone").value.trim();
+      const eventDate = document.getElementById("event-date").value.trim() || "Today";
+      const item = document.getElementById("cust-item").value;
+      const qty = Math.max(0.5, Number(document.getElementById("cust-qty").value) || 1);
+      const address = document.getElementById("cust-address").value.trim() || "Manthani";
+      const total = Math.round(qty * getUnitPrice(item));
+      const isBulk = type === "marriage" || type === "bulk" || qty >= 10;
+
+      orders.unshift({
+        id: Date.now(),
+        type,
+        paymode,
+        name,
+        phone,
+        eventDate,
+        item,
+        qty,
+        address,
+        total,
+        status: isBulk ? "Bulk Confirmed" : "Pending"
+      });
+
+      entries.unshift({
+        type: "sale",
+        paymode,
+        amount: total,
+        cat: type === "marriage" ? "Marriage Bulk Order" : (isBulk ? "Other Bulk Order" : "Regular Order"),
+        note: `${name} (${qty} Kg ${item}) • ${paymode}`
+      });
+
+      document.getElementById("cust-name").value = "";
+      document.getElementById("cust-phone").value = "";
+      document.getElementById("cust-address").value = "";
+      renderOrders();
+      renderAccounts();
+    }
+
+    function openGoogleMaps(destAddress) {
+      if (!requireOnline()) return;
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(SHOP_ORIGIN)}&destination=${encodeURIComponent(destAddress + ", Manthani, Telangana")}&travelmode=driving`;
+      window.open(url, "_blank");
+    }
+
+    function advanceStatus(id) {
+      if (!requireOnline()) return;
+      const flow = ["Bulk Confirmed", "Preparing Bulk", "Out for Delivery", "Delivered", "Pending"];
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = flow[(flow.indexOf(o.status) + 1) % flow.length];
+      renderOrders();
+    }
+
+    function getSortedOrders() {
+      const rank = { marriage: 0, bulk: 1, regular: 2 };
+      return orders
+        .filter(o => currentFilter === "all" || o.type === currentFilter)
+        .slice()
+        .sort((a, b) => {
+          const ra = rank[a.type] ?? 2;
+          const rb = rank[b.type] ?? 2;
+          if (ra !== rb) return ra - rb;
+          return b.id - a.id;
+        });
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById("orders-list");
+      const list = getSortedOrders();
+      const marriageCount = orders.filter(o => o.type === "marriage").length;
+      const bulkCount = orders.filter(o => o.type === "bulk").length;
+
+      document.getElementById("bulk-alert-sub").textContent = fmtLabel(
+        `Marriages: ${marriageCount} • Other Bulk: ${bulkCount} (Priority First)`,
+        `పెళ్లి ఆర్డర్లు: ${marriageCount} • ఇతర బల్క్: ${bulkCount} (ముందుగా చూపిస్తున్నాము)`
+      );
+
+      wrap.innerHTML = list.map(o => {
+        const isBulk = o.type === "marriage" || o.type === "bulk" || o.qty >= 10;
+        const badgeText = o.type === "marriage"
+          ? fmtLabel("MARRIAGE BULK", "పెళ్లి బల్క్")
+          : (o.type === "bulk" ? fmtLabel("OTHER BULK", "ఇతర బల్క్") : fmtLabel("REGULAR", "రెగ్యులర్"));
+
+        return `
+          <div class="order-item ${isBulk ? "is-bulk" : ""}">
+            <div class="order-top">
+              <div><span class="bulk-tag">${badgeText}</span>${o.name} • ₹${o.total}</div>
+              <span>${o.status}</span>
+            </div>
+            <div class="order-meta">
+              <b>${o.qty} Kg</b> • ${o.item} • <b>${o.paymode}</b> • ${o.eventDate}<br/>
+              ${o.address} ${o.phone ? "• " + o.phone : ""}
+            </div>
+            <div class="order-actions">
+              <button class="btn-map" onclick="openGoogleMaps('${o.address.replace(/'/g, "")}')">Google Maps</button>
+              <button class="btn-small" onclick="advanceStatus(${o.id})">${fmtLabel("Next Status", "స్టేటస్ మార్చు")}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addAccountEntryOnline() {
+      if (!requireOnline()) return;
+      const type = document.getElementById("acc-type").value;
+      const paymode = document.getElementById("acc-paymode").value;
+      const amount = Number(document.getElementById("acc-amount").value);
+      const cat = document.getElementById("acc-cat").value;
+      const note = document.getElementById("acc-note").value.trim();
+      if (!amount || amount <= 0) return;
+
+      entries.unshift({ type, paymode, amount, cat, note });
+      document.getElementById("acc-amount").value = "";
+      document.getElementById("acc-note").value = "";
+      renderAccounts();
+    }
+
+    function renderAccounts() {
+      let sales = 0, exp = 0;
+      entries.forEach(e => {
+        if (e.type === "sale") sales += e.amount;
+        else exp += e.amount;
+      });
+      const profit = sales - exp;
+      document.getElementById("kpi-sales").textContent = "₹" + sales;
+      document.getElementById("kpi-exp").textContent = "₹" + exp;
+      document.getElementById("kpi-profit").textContent = (profit >= 0 ? "₹" : "-₹") + Math.abs(profit);
+
+      document.getElementById("acc-list").innerHTML = entries.slice(0, 12).map(e => `
+        <div class="order-item">
+          <div class="order-top">
+            <span>${e.cat} (${e.paymode})</span>
+            <span>${e.type === "sale" ? "+₹" : "-₹"}${e.amount}</span>
+          </div>
+          ${e.note ? `<div class="order-meta">${e.note}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    applyLanguage();
+    updateOnlineUI();
+    renderRates();
+    renderOrders();
+    renderAccounts();
+    document.getElementById("bank-preview").innerText = getBankSummaryText();
+  </script>
+</body>
+</html>
